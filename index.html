@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#050d19;color:#d9f4ff;
+font-family:Arial,sans-serif;min-height:100vh;
+}
+header{
+padding:20px;border-bottom:1px solid #17476b;
+display:flex;justify-content:space-between;align-items:center;
+}
+h1{color:#42caff;letter-spacing:5px;margin:0}
+main{max-width:1000px;margin:auto;padding:25px}
+#clock{color:#6ccfff;text-align:center;font-size:18px}
+.core{
+width:175px;height:175px;border-radius:50%;
+border:2px solid #39c9ff;
+margin:30px auto;display:grid;place-items:center;
+box-shadow:0 0 30px #087eae,inset 0 0 30px #087eae;
+animation:pulse 2s infinite;
+}
+.core span{font-size:40px;color:#61dcff}
+@keyframes pulse{
+50%{box-shadow:0 0 55px #18bfff,inset 0 0 45px #087eae}
+}
+.status{text-align:center;color:#55d9ff}
+.panel{
+background:#0b1c2e;border:1px solid #17476b;
+border-radius:12px;padding:18px;margin-top:20px;
+}
+#chat{height:220px;overflow:auto;line-height:1.6}
+input{
+background:#071322;color:white;border:1px solid #23618a;
+border-radius:8px;padding:13px;min-width:0;flex:1;
+}
+button{
+background:#087eae;color:white;border:0;
+border-radius:8px;padding:12px;cursor:pointer;
+}
+.controls{display:flex;gap:8px;margin-top:12px}
+button:hover{background:#10a9df}
+small{color:#8db6ca}
+</style>
+</head>
+<body>
+<header>
+<h1>J.A.R.V.I.S</h1>
+<small>PERSONAL AI SYSTEM</small>
+</header>
+<main>
+<div id="clock">Loading system clock...</div>
+<div class="core"><span>J</span></div>
+<div class="status" id="status">SYSTEM ONLINE</div>
+
+<div class="panel">
+<h3>COMMUNICATION INTERFACE</h3>
+<div id="chat">
+<div>JARVIS: Good evening. Systems are ready.</div>
+</div>
+<div class="controls">
+<input id="message" placeholder="Talk to JARVIS...">
+<button onclick="send()">SEND</button>
+<button onclick="listen()">🎙️</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>SYSTEM INFORMATION</h3>
+<p>Interface: <span style="color:#42caff">ONLINE</span></p>
+<p>Voice engine: Browser speech</p>
+<p>AI connection: Not configured</p>
+<small>This is your first dashboard prototype.</small>
+</div>
+</main>
+
+<script>
+const clock=document.getElementById("clock");
+function updateClock(){
+clock.textContent=new Date().toLocaleString();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+function say(text){
+const speech=new SpeechSynthesisUtterance(text);
+speech.lang="en-GB";
+speech.rate=0.9;
+speech.pitch=0.8;
+speechSynthesis.cancel();
+speechSynthesis.speak(speech);
+}
+
+function reply(text){
+const chat=document.getElementById("chat");
+chat.innerHTML+="<div>JARVIS: "+text+"</div>";
+chat.scrollTop=chat.scrollHeight;
+say(text);
+}
+
+function send(){
+const input=document.getElementById("message");
+const text=input.value.trim();
+if(!text)return;
+const chat=document.getElementById("chat");
+chat.innerHTML+="<div>YOU: "+text.replace(/</g,"&lt;")+"</div>";
+input.value="";
+const command=text.toLowerCase();
+if(command.includes("hello")||command.includes("hi")){
+reply("Good day. How may I assist you?");
+}else if(command.includes("time")){
+reply("The current time is "+new Date().toLocaleTimeString());
+}else if(command.includes("date")){
+reply("Today is "+new Date().toDateString());
+}else if(command.includes("who are you")){
+reply("I am JARVIS, your personal assistant.");
+}else if(command.includes("open google")){
+reply("Opening Google.");
+window.open("https://www.google.com","_blank");
+}else{
+reply("I have received your request. My artificial intelligence connection is not configured yet.");
+}
+}
+
+document.getElementById("message").addEventListener("keydown",e=>{
+if(e.key==="Enter")send();
+});
+
+function listen(){
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SpeechRecognition){
+reply("Voice recognition is not supported in this browser.");
+return;
+}
+const recognition=new SpeechRecognition();
+recognition.lang="en-GB";
+recognition.onstart=()=>document.getElementById("status").textContent="LISTENING...";
+recognition.onend=()=>document.getElementById("status").textContent="SYSTEM ONLINE";
+recognition.onresult=e=>{
+document.getElementById("message").value=e.results[0][0].transcript;
+send();
+};
+recognition.start();
+}
+</script>
+</body>
+</html>
+
+
+
+
